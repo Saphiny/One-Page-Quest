@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --parchment-bg: #f7f3e8;
+    --parchment-card: #fffdf7;
+    --parchment-deep: #ede6d4;
+    --ink-black: #181614;
+    --ink-graphite: #3a3632;
+    --ink-muted: #787166;
+    --ink-ghost: #cfc9bc;
+    --ink-crimson: #9b2226;
+    --ink-gold: #9a6d08;
+    --ink-forest: #245c43;
+  }
+
+  body {
+    background-color: var(--parchment-bg);
+    color: var(--ink-black);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(255, 253, 245, 0.75) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 100%, rgba(218, 207, 182, 0.45) 0%, transparent 55%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-hand {
+  font-family: 'Patrick Hand', cursive, sans-serif;
+}
+
+.font-pencil {
+  font-family: 'Caveat', cursive, sans-serif;
+}
+
+/* Hand-inked brush banner header matching the original sheet */
+.ink-banner {
+  background-color: #181614;
+  color: #fffdf7;
+  font-family: 'Patrick Hand', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  position: relative;
+  clip-path: polygon(
+    0.4% 8%, 99.3% 2%, 100% 35%, 99.1% 92%, 99.8% 100%,
+    0.7% 96%, 0% 62%, 0.9% 25%
+  );
+}
+
+/* Hand-sketched sheet border */
+.sketch-box {
+  border: 2px solid #181614;
+  border-radius: 5px 7px 6px 4px / 6px 4px 7px 5px;
+  background-color: #ffffff;
+  box-shadow: 2px 2px 0px rgba(24, 22, 20, 0.08);
+}
+
+.sketch-box-parchment {
+  border: 2px solid #181614;
+  border-radius: 6px 4px 7px 5px / 4px 6px 5px 7px;
+  background-color: #faf6eb;
+  box-shadow: 2px 2px 0px rgba(24, 22, 20, 0.08);
+}
+
+/* Pennant bottom for Scribe / Apothecary / Marie-Agnès */
+.pennant-dark {
+  background-color: #181614;
+  color: #fffdf7;
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
+}
+
+.pennant-light {
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
+}
+
+/* Threshold spiky burst badge */
+.threshold-badge {
+  background-color: #181614;
+  color: #fffdf7;
+  clip-path: polygon(
+    8% 15%, 24% 0%, 42% 12%, 60% 0%, 76% 12%, 94% 4%,
+    90% 34%, 100% 52%, 90% 72%, 96% 94%, 74% 88%, 56% 100%,
+    38% 88%, 18% 98%, 10% 74%, 0% 52%, 10% 34%
+  );
+}
+
+/* Blend white-background ink illustrations seamlessly into parchment */
+.ink-art {
+  mix-blend-mode: multiply;
+  filter: contrast(1.12);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Subtle dice roll shake animation */
+@keyframes diceRoll {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-10deg) scale(1.07); }
+  50% { transform: rotate(9deg) scale(0.95); }
+  75% { transform: rotate(-5deg) scale(1.03); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.animate-dice-roll {
+  animation: diceRoll 0.32s ease-out;
+}
+
+@keyframes pencilFlash {
+  0% { background-color: rgba(181, 131, 13, 0.35); }
+  100% { background-color: transparent; }
+}
+
+.animate-pencil-flash {
+  animation: pencilFlash 0.9s ease-out;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #efe9da;
+}
+::-webkit-scrollbar-thumb {
+  background: #b5ad9c;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #787166;
+}
