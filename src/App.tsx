@@ -161,22 +161,26 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setRulesOpen(true)}
-              className="px-2.5 py-1.5 rounded border border-[#FFFDF7]/35 hover:bg-white/10 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              Règles
-            </button>
-            <button
-              type="button"
-              onClick={() => setEditorOpen(true)}
-              className="px-2.5 py-1.5 rounded border border-[#FFFDF7]/35 hover:bg-white/10 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              Feuille / Seed
-            </button>
+            <div className="inline-flex items-center rounded border border-[#FFFDF7]/25 bg-white/5 text-[11px] text-[#E6E0D4] divide-x divide-[#FFFDF7]/20">
+              <button
+                type="button"
+                onClick={() => setRulesOpen(true)}
+                className="px-2 py-1 hover:bg-white/10 hover:text-white inline-flex items-center gap-1 cursor-pointer transition-colors"
+                title="Consulter les règles de référence"
+              >
+                <BookOpen className="w-3 h-3 opacity-80" />
+                <span>Règles</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditorOpen(true)}
+                className="px-2 py-1 hover:bg-white/10 hover:text-white inline-flex items-center gap-1 cursor-pointer transition-colors"
+                title="Éditer la feuille ou changer de Seed"
+              >
+                <SlidersHorizontal className="w-3 h-3 opacity-80" />
+                <span>Éditer Seed</span>
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => handleNewGame()}

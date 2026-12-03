@@ -65,6 +65,7 @@ export const RerollIcon: React.FC<{
 }> = ({ state, className = 'w-5 h-5' }) => {
   const strokeColor =
     state === 'grey' ? '#C7C1B5' : state === 'used' ? '#5A554E' : '#181614';
+  const boxStroke = state === 'grey' ? '#D4CEC0' : '#181614';
 
   return (
     <svg
@@ -79,44 +80,55 @@ export const RerollIcon: React.FC<{
             : 'Relance verrouillée'
       }
     >
+      <rect
+        x="1.5"
+        y="1.5"
+        width="21"
+        height="21"
+        rx="3.5"
+        fill={state === 'grey' ? '#F7F3E8' : '#FFFDF7'}
+        stroke={boxStroke}
+        strokeWidth={state === 'grey' ? '1.3' : '2'}
+        strokeDasharray={state === 'grey' ? '2.5 2' : undefined}
+      />
       <path
-        d="M5 9V6.5C5 5.4 5.9 4.5 7 4.5H16.5L14.5 2.5"
+        d="M6 10V7.5C6 6.7 6.7 6 7.5 6H16L14.2 4.2"
         stroke={strokeColor}
-        strokeWidth="2"
+        strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M19 15v2.5c0 1.1-.9 2-2 2H7.5l2 2"
+        d="M18 14v2.5c0 .8-.7 1.5-1.5 1.5H8l1.8 1.8"
         stroke={strokeColor}
-        strokeWidth="2"
+        strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M19 6.5v5"
+        d="M18 7.5v4"
         stroke={strokeColor}
-        strokeWidth="2"
+        strokeWidth="1.9"
         strokeLinecap="round"
       />
       <path
-        d="M5 12.5v5"
+        d="M6 12.5v4"
         stroke={strokeColor}
-        strokeWidth="2"
+        strokeWidth="1.9"
         strokeLinecap="round"
       />
       {state === 'used' && (
         <>
           <path
-            d="M4 4L20 20"
+            d="M4.5 4.5L19.5 19.5"
             stroke="#9B2226"
-            strokeWidth="2.5"
+            strokeWidth="2.4"
             strokeLinecap="round"
           />
           <path
-            d="M20 4L4 20"
+            d="M19.5 4.5L4.5 19.5"
             stroke="#9B2226"
-            strokeWidth="2.5"
+            strokeWidth="2.4"
             strokeLinecap="round"
           />
         </>

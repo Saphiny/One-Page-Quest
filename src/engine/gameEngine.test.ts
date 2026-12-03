@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ALTERNATIVE_SHEET_PRESET,
+  OFFICIAL_SHEET_PRESET,
+} from '../data/gameData';
+import {
   assignSetupBonus,
   buyEquipmentItem,
   buyScribeItem,
@@ -10,13 +14,16 @@ import {
   createInitialGameState,
   detectValidCombinations,
   enterInfiniteMode,
+  getAllCombatPreviews,
   getAvailableGold,
+  resolveBoss1Strike,
   resolveCombat,
   roundForce,
   selectCombination,
+  toggleMerchantDieSelection,
   toggleSerpentBoost,
+  useMerchantReroll,
 } from './gameEngine';
-import { OFFICIAL_SHEET_PRESET } from './sheetData';
 import type { DieState, DieValue } from './types';
 
 function makeDice(values: DieValue[]): DieState[] {
@@ -175,5 +182,101 @@ describe('One Page Quest — Game Engine', () => {
     expect(inf.phase).toBe('COMBAT');
     expect(inf.infiniteLoop).toBe(1);
     expect(inf.currentEnemyIndex).toBe(4); // Act 2 Sbire 1 -> 2000+
+  });
+
+  it('transfers unused combat rerolls to Merchants phase and allows merchant rerolls', () => {
+    let state = createInitialGameState(ALTERNATIVE_SHEET_PRESET);
+    state = {
+      ...state,
+      phase: 'COMBAT',
+      dice: makeDice([2, 2, 1, 3, 4]), // Paire de 2 -> regular victory vs 25+
+      rerollsUsedInCurrentCombat: 1, // 4 - 1 = 3 unused rerolls
+    };
+    state = selectCombination(state, 'paire-2');
+    state = resolveCombat(state, () => 0); // rolls 1s for merchant dice
+    expect(state.phase).toBe('MERCHANTS');
+    expect(state.merchantRerollsLeft).toBe(3);
+
+    state = toggleMerchantDieSelection(state, 0);
+    state = useMerchantReroll(state, () => 0.99); // rerolls die 0 to 6
+    expect(state.merchantRerollsLeft).toBe(2);
+    expect(state.dice[0].value).toBe(6);
+  });
+
+  it('rejects invalid stat strikes during Boss 1 penalty and preserves merchant rerolls', () => {
+    let state = createInitialGameState(OFFICIAL_SHEET_PRESET);
+    state = {
+      ...state,
+      phase: 'COMBAT',
+      currentEnemyIndex: 3, // act1_boss (150+)
+      rerollsUsedInCurrentCombat: 1, // 2 unused rerolls
+      faces: {
+        ...state.faces,
+        5: { force: 10, precision: 6, gold: 0 },
+      },
+      dice: makeDice([5, 5, 1, 2, 3]), // Paire de 5: Force 20 (rounded 20) x Precision 15 = 300? Wait: 2*6+3=15 -> 300 (crit). Let's set precision 4 -> 2*4+3=11 -> 220 (regular victory)
+    };
+    state.faces[5] = { force: 10, precision: 4, gold: 0 };
+    state = selectCombination(state, 'paire-5');
+    state = resolveCombat(state, () => 0);
+
+    expect(state.phase).toBe('BOSS1_PENALTY');
+    expect(state.merchantRerollsLeft).toBe(2);
+    expect(state.pendingBoss1Penalty?.remainingDieValues).toContain(2); // item 2 has force=4, precision=2, gold=0
+
+    // Trying to strike 'gold' on item 2 (which has 0 gold) must be ignored
+    const afterInvalid = resolveBoss1Strike(state, 2, 'gold', () => 0);
+    expect(afterInvalid.pendingBoss1Penalty?.remainingDieValues).toContain(2);
+    expect(
+      afterInvalid.apothecary.find((a) => a.dieValue === 2)?.struckIcons
+    ).toEqual([]);
+
+    // Striking a valid stat ('force') succeeds
+    const afterValid = resolveBoss1Strike(afterInvalid, 2, 'force', () => 0);
+    expect(afterValid.pendingBoss1Penalty?.remainingDieValues).not.toContain(2);
+    expect(
+      afterValid.apothecary.find((a) => a.dieValue === 2)?.struckIcons
+    ).toEqual(['force']);
+  });
+
+  it('doubles Gants du Corbeau with Anneau Antique in ALTERNATIVE_SHEET_PRESET too', () => {
+    let state = createInitialGameState(ALTERNATIVE_SHEET_PRESET);
+    state = {
+      ...state,
+      phase: 'MERCHANTS',
+      goldEarned: 100,
+      ownedEquipment: ['anneau_antique', 'gants_corbeau'],
+      dice: makeDice([1, 2, 3]),
+      scribePurchasedThisVisit: false,
+    };
+    const beforeGold = state.faces[1].gold;
+    state = buyScribeItem(state, 1);
+    expect(state.faces[1].gold).toBe(beforeGold + 2);
+  });
+
+  it('provides sorted real-time previews for all valid combinations on the current roll', () => {
+    let state = createInitialGameState(OFFICIAL_SHEET_PRESET);
+    state = {
+      ...state,
+      phase: 'COMBAT',
+      dice: makeDice([3, 3, 3, 5, 5]), // Full, Brelan 3, Double Paire 5&3, Paire 5, Paire 3
+    };
+
+    const previews = getAllCombatPreviews(state);
+    expect(previews.map((p) => p.combination.key)).toEqual(
+      expect.arrayContaining([
+        'full-3-5',
+        'brelan-3',
+        'double_paire-5-3',
+        'paire-5',
+        'paire-3',
+      ])
+    );
+    expect(previews).toHaveLength(5);
+    for (let i = 1; i < previews.length; i++) {
+      expect(previews[i - 1].finalPower).toBeGreaterThanOrEqual(
+        previews[i].finalPower
+      );
+    }
   });
 });

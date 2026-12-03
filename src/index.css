@@ -78,6 +78,14 @@
   clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
 }
 
+.pennant-wrap-owned {
+  filter: drop-shadow(0 0 0.75px #181614) drop-shadow(1.5px 2px 0 #181614);
+}
+
+.pennant-wrap-locked {
+  filter: drop-shadow(0 0 0.5px #c7c1b5);
+}
+
 /* Threshold spiky burst badge */
 .threshold-badge {
   background-color: #181614;

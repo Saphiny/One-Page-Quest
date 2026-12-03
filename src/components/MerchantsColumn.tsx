@@ -121,84 +121,98 @@ export const MerchantsColumn: React.FC<MerchantsColumnProps> = ({
       isMerchantPhase && !owned && selectedPairSum === item.sumValue;
 
     return (
-      <button
+      <div
         key={item.id}
-        type="button"
-        disabled={!canBuy}
-        onClick={() => canBuy && onBuyEquipment(item.id)}
-        title={
-          owned
-            ? 'Équipement déjà possédé'
-            : canBuy
-              ? `Acheter ${item.name} pour ${item.cost} Or (somme ${item.sumValue})`
-              : `Somme de 2 dés = ${item.sumValue} · Coût : ${item.cost} Or`
-        }
-        className={`relative flex flex-col justify-between text-left p-1.5 rounded-t border-2 transition-all pennant-light pb-3 min-h-[118px] ${
-          owned
-            ? 'border-[#181614] bg-amber-50/95 ring-2 ring-[#181614] ring-offset-1 cursor-default'
-            : canBuy
-              ? isExactSelectedSum
-                ? 'border-[#245C43] bg-emerald-50 shadow-md -translate-y-0.5 cursor-pointer ring-2 ring-[#245C43]'
-                : 'border-[#181614] bg-white hover:bg-amber-50 hover:-translate-y-0.5 cursor-pointer shadow-sm'
-              : 'border-[#C7C1B5] bg-[#FAF6EB]/85 text-[#5A554E] cursor-default'
+        className={`flex ${
+          owned || canBuy ? 'pennant-wrap-owned' : 'pennant-wrap-locked'
         }`}
       >
-        {/* Top bar: Sum box + Symbol + Cost */}
-        <div className="flex items-center justify-between gap-0.5 mb-1">
-          <span
-            className={`inline-flex items-center justify-center w-5 h-5 text-[11px] font-extrabold rounded border ${
-              owned || canBuy
-                ? 'border-[#181614] bg-white text-[#181614]'
-                : 'border-[#B8B1A2] bg-white text-[#787166]'
+        <button
+          type="button"
+          disabled={!canBuy}
+          onClick={() => canBuy && onBuyEquipment(item.id)}
+          title={
+            owned
+              ? 'Équipement déjà possédé'
+              : canBuy
+                ? `Acheter ${item.name} pour ${item.cost} Or (somme ${item.sumValue})`
+                : `Somme de 2 dés = ${item.sumValue} · Coût : ${item.cost} Or`
+          }
+          className={`relative flex-1 flex flex-col justify-between text-left p-1.5 rounded-t border-2 transition-all pennant-light pb-3 min-h-[118px] ${
+            owned
+              ? 'border-[#181614] bg-[#FFFDF7] cursor-default'
+              : canBuy
+                ? isExactSelectedSum
+                  ? 'border-[#245C43] bg-emerald-50 -translate-y-0.5 cursor-pointer'
+                  : 'border-[#181614] bg-white hover:bg-amber-50 hover:-translate-y-0.5 cursor-pointer'
+                : 'border-[#CFC9BC] bg-[#F7F3E8]/90 text-[#787166] opacity-80 cursor-default'
+          }`}
+        >
+          {/* Top bar: Sum box + Symbol + Cost */}
+          <div className="flex items-center justify-between gap-0.5 mb-1">
+            <span
+              className={`inline-flex items-center justify-center w-5 h-5 text-[11px] font-extrabold rounded border ${
+                owned || canBuy
+                  ? 'border-[#181614] bg-white text-[#181614]'
+                  : 'border-[#C7C1B5] bg-[#FAF6EB] text-[#8C857A]'
+              }`}
+            >
+              {item.sumValue}
+            </span>
+            <span
+              className={owned || canBuy ? 'text-[#181614]' : 'text-[#9B9488]'}
+              title={
+                item.symbol === 'permanent'
+                  ? 'Permanent'
+                  : item.symbol === 'cumulative'
+                    ? 'Cumulatif (+)'
+                    : item.symbol === 'combat'
+                      ? 'Combat'
+                      : 'Immédiat'
+              }
+            >
+              <EquipmentSymbolIcon symbol={item.symbol} className="w-3.5 h-3.5" />
+            </span>
+            <span
+              className={`inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[10px] font-bold tabular-nums ${
+                owned
+                  ? 'bg-[#245C43] text-white'
+                  : canBuy
+                    ? 'bg-[#181614] text-white'
+                    : 'bg-[#8C857A] text-white/90'
+              }`}
+            >
+              {owned ? '✓' : item.cost}
+              {!owned && <GoldIcon className="w-2.5 h-2.5" />}
+            </span>
+          </div>
+
+          {/* Name */}
+          <div
+            className={`text-center font-hand text-[11px] font-bold uppercase leading-tight mb-1 ${
+              owned || canBuy ? 'text-[#181614]' : 'text-[#5A554E]'
             }`}
           >
-            {item.sumValue}
-          </span>
-          <span
-            className={owned || canBuy ? 'text-[#181614]' : 'text-[#8C857A]'}
-            title={
-              item.symbol === 'permanent'
-                ? 'Permanent'
-                : item.symbol === 'cumulative'
-                  ? 'Cumulatif (+)'
-                  : item.symbol === 'combat'
-                    ? 'Combat'
-                    : 'Immédiat'
-            }
-          >
-            <EquipmentSymbolIcon symbol={item.symbol} className="w-3.5 h-3.5" />
-          </span>
-          <span
-            className={`inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[10px] font-bold tabular-nums ${
-              owned
-                ? 'bg-[#245C43] text-white'
-                : canBuy
-                  ? 'bg-[#181614] text-white'
-                  : 'bg-[#5A554E] text-white/90'
+            {item.name}
+          </div>
+
+          {/* Description */}
+          <p
+            className={`text-[9.5px] leading-snug text-center ${
+              owned || canBuy ? 'text-[#2B2825]' : 'text-[#787166]'
             }`}
           >
-            {owned ? '✓' : item.cost}
-            {!owned && <GoldIcon className="w-2.5 h-2.5" />}
-          </span>
-        </div>
+            {item.description}
+          </p>
 
-        {/* Name */}
-        <div className="text-center font-hand text-[11px] font-bold uppercase leading-tight text-[#181614] mb-1">
-          {item.name}
-        </div>
-
-        {/* Description */}
-        <p className="text-[9.5px] leading-snug text-center text-[#3A3632]">
-          {item.description}
-        </p>
-
-        {/* Owned hand-drawn ink stamp */}
-        {owned && (
-          <span className="mt-1 self-center text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full border border-[#181614] bg-[#181614] text-[#FFFDF7]">
-            Possédé
-          </span>
-        )}
-      </button>
+          {/* Owned hand-drawn ink stamp */}
+          {owned && (
+            <span className="mt-1 self-center text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full border border-[#181614] bg-[#181614] text-[#FFFDF7]">
+              Possédé
+            </span>
+          )}
+        </button>
+      </div>
     );
   };
 

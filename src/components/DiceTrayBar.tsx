@@ -316,14 +316,15 @@ export const DiceTrayBar: React.FC<DiceTrayBarProps> = ({
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               {activePreview ? (
                 <div className="flex flex-wrap items-center gap-2 bg-white border border-[#181614] rounded-md px-3 py-1.5 text-xs">
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1" title="Force brute → Force arrondie">
                     <ForceIcon className="w-3.5 h-3.5" />
                     <span className="font-bold tabular-nums">
                       {activePreview.wasRounded ? (
                         <>
-                          <span className="line-through text-[#787166] mr-1">
+                          <span className="text-[#787166]">
                             {activePreview.rawForce}
                           </span>
+                          <span className="mx-0.5 text-[#787166]">→</span>
                           <span className="text-[#9B2226]">
                             {activePreview.roundedForce}
                           </span>
@@ -334,7 +335,7 @@ export const DiceTrayBar: React.FC<DiceTrayBarProps> = ({
                     </span>
                   </div>
                   <span className="font-bold">×</span>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1" title="Précision totale">
                     <PrecisionIcon className="w-3.5 h-3.5" />
                     <span className="font-bold tabular-nums">
                       {activePreview.totalPrecision}
@@ -456,7 +457,7 @@ export const DiceTrayBar: React.FC<DiceTrayBarProps> = ({
           )}
 
           {/* Live Calculation Detail Notes */}
-          {activePreview && (showLog || activePreview.notes.length > 0 || activePreview.wasRounded) && (
+          {activePreview && (
             <div className="text-[11px] bg-white/90 border border-[#181614]/20 rounded px-2.5 py-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[#3A3632]">
               <span>
                 <strong>Force :</strong> Faces ({activePreview.facesForce}) +
@@ -464,21 +465,29 @@ export const DiceTrayBar: React.FC<DiceTrayBarProps> = ({
                 {activePreview.equipmentForce > 0
                   ? ` + Équip. (${activePreview.equipmentForce})`
                   : ''}{' '}
-                = {activePreview.rawForce}
-                {activePreview.wasRounded && (
+                = <strong>{activePreview.rawForce}</strong>
+                {activePreview.wasRounded ? (
                   <strong className="text-[#9B2226]">
                     {' '}
-                    → arrondi dizaine inf. : {activePreview.roundedForce}
+                    → {activePreview.roundedForce} (arrondi dizaine inf.)
                   </strong>
+                ) : (
+                  <span> → {activePreview.roundedForce}</span>
                 )}
               </span>
               <span>
-                <strong>Précision :</strong> Faces ({activePreview.facesPrecision}
+                <strong>× Précision :</strong> Faces ({activePreview.facesPrecision}
                 ) + Comb. ({activePreview.comboPrecision})
                 {activePreview.equipmentPrecision > 0
                   ? ` + Équip. (${activePreview.equipmentPrecision})`
                   : ''}{' '}
-                = {activePreview.totalPrecision}
+                = <strong>{activePreview.totalPrecision}</strong>
+              </span>
+              <span>
+                <strong>= Puissance :</strong>{' '}
+                <strong className="text-[#181614]">
+                  {activePreview.finalPower}
+                </strong>
               </span>
               <span>
                 <strong>Or :</strong> Relances ({activePreview.unusedRerollGold})

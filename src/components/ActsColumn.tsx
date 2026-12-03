@@ -174,6 +174,11 @@ const EnemyCard: React.FC<{
                   : 'text-transparent'
             }`}
           >
+            {isCurrent && !record && activePreview?.wasRounded && (
+              <span className="text-xs text-[#787166] mr-0.5">
+                {activePreview.rawForce}→
+              </span>
+            )}
             {displayForce ?? '0'}
           </span>
           <ForceIcon className="w-3.5 h-3.5 text-[#181614]/80 shrink-0" />

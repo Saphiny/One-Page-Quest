@@ -1,9 +1,13 @@
 import {
+  BOSS3_BRIBE_COST,
   COMBINATION_LABELS,
   COMBINATION_ORDER,
+  MAX_STAT,
   OFFICIAL_SHEET_PRESET,
+  SETUP_BONUS_LIMITS,
+  UNUSED_REROLL_GOLD,
   createEnemies,
-} from './sheetData';
+} from '../data/gameData';
 import type {
   ApothecaryItem,
   ChestEffectId,
@@ -23,13 +27,14 @@ import type {
   StatTriple,
 } from './types';
 
-export const MAX_STAT = 20;
+export { MAX_STAT };
 
 export function clampStat(value: number): number {
   return Math.max(0, Math.min(MAX_STAT, Math.floor(value)));
 }
 
 export function roundForce(rawForce: number): number {
+  if (rawForce <= 0) return 0;
   if (rawForce >= 20) {
     return Math.floor(rawForce / 10) * 10;
   }
@@ -247,17 +252,11 @@ export function assignSetupBonus(
 ): GameState {
   if (state.phase !== 'SETUP') return state;
 
-  const limits: Record<StatKey, number> = {
-    force: 3,
-    precision: 1,
-    gold: 1,
-  };
-
   if (stat) {
     const currentCount = state.dice.filter(
       (d) => d.id !== dieId && d.setupBonus === stat
     ).length;
-    if (currentCount >= limits[stat]) {
+    if (currentCount >= SETUP_BONUS_LIMITS[stat]) {
       return state;
     }
   }
@@ -585,7 +584,8 @@ export function calculateCombatPreview(
   }
 
   const unusedRerolls = getRemainingCombatRerolls(state);
-  const unusedRerollGold = outcome === 'DEFEAT' ? 0 : unusedRerolls * 3;
+  const unusedRerollGold =
+    outcome === 'DEFEAT' ? 0 : unusedRerolls * UNUSED_REROLL_GOLD;
   const totalGold = unusedRerollGold + facesGold + comboGold + equipmentGold;
 
   let merchantDiceCount: 0 | 3 | 4 | 5 = 3;
@@ -621,6 +621,16 @@ export function calculateCombatPreview(
     merchantDiceCount,
     notes,
   };
+}
+
+/**
+ * Real-time preview of ALL valid combinations on the current roll,
+ * sorted by finalPower descending, then totalGold descending.
+ */
+export function getAllCombatPreviews(state: GameState): CombatCalculation[] {
+  return detectValidCombinations(state.dice)
+    .map((combo) => calculateCombatPreview(state, combo))
+    .sort((a, b) => b.finalPower - a.finalPower || b.totalGold - a.totalGold);
 }
 
 export function toggleDieLock(state: GameState, dieId: number): GameState {
@@ -701,15 +711,15 @@ export function chooseBoss3Option(
   if (state.boss3Choice !== 'none') return state;
 
   if (choice === 'paid_gold') {
-    if (getAvailableGold(state) < 40) return state;
+    if (getAvailableGold(state) < BOSS3_BRIBE_COST) return state;
     return {
       ...state,
-      goldSpent: state.goldSpent + 40,
+      goldSpent: state.goldSpent + BOSS3_BRIBE_COST,
       boss3Choice: 'paid_gold',
       logs: addLog(
         state.logs,
         'COMBAT',
-        'Pouvoir du Dragon Cupide : 40 Or payés pour conserver tous vos équipements.',
+        `Pouvoir du Dragon Cupide : ${BOSS3_BRIBE_COST} Or payés pour conserver tous vos équipements.`,
         'gold'
       ),
     };
@@ -1084,10 +1094,14 @@ export function resolveBoss1Strike(
     return state;
   }
 
+  const targetItem = state.apothecary.find((item) => item.dieValue === dieValue);
+  if (!targetItem) return state;
+  if (getEffectiveApothecaryBonus(targetItem)[stat] <= 0) {
+    return state;
+  }
+
   const nextApothecary = state.apothecary.map((item) => {
     if (item.dieValue !== dieValue) return item;
-    const eff = getEffectiveApothecaryBonus(item);
-    if (eff[stat] <= 0) return item;
     return { ...item, struckIcons: [...item.struckIcons, stat] };
   });
 
@@ -1643,6 +1657,9 @@ export function enterInfiniteMode(
     dice: freshDice,
     hasRolledInCombat: true,
     selectedCombinationKey: null,
+    merchantRerollsLeft: 0,
+    selectedMerchantDieIds: [],
+    scribePurchasedThisVisit: false,
     logs: addLog(
       state.logs,
       'COMBAT',
